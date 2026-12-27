@@ -169,6 +169,12 @@ python -m app.cli datasets "valparaiso"
 python -m app.mcp_server
 ```
 
+## Internationalization
+
+The interface is available in **Spanish**, **English** and **French**. Use the toolbar language button to cycle through them; reports and AI-generated summaries follow the same selection.
+
+See the [internationalization guide](docs/i18n.md) for the dictionary structure, translation coverage and steps to add or correct a language.
+
 ## Optional API Keys
 
 OsintHunter **works completely with zero API keys**. Adding optional keys in *Settings* unlocks additional third-party sources:

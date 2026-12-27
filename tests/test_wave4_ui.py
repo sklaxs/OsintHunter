@@ -68,6 +68,18 @@ class Wave4UiTests(unittest.TestCase):
                     # Screenshot 1440x900
                     page.screenshot(path=str(shot_dir / "ui_1440.png"))
 
+                    for lang, button, settings in (
+                        ("en", "🌐 Français", "Settings"),
+                        ("fr", "🌐 Español", "Paramètres"),
+                        ("es", "🌐 English", "Ajustes"),
+                    ):
+                        with page.expect_navigation(wait_until="domcontentloaded"):
+                            page.locator("#langBtn").click()
+                        page.wait_for_timeout(800)
+                        self.assertEqual(page.locator("html").get_attribute("lang"), lang)
+                        self.assertEqual(page.locator("#langBtn").inner_text(), button)
+                        self.assertEqual(page.locator("#settingsBtn").inner_text(), settings)
+
                     # Exercise 3 dropdowns
                     for trig in page.locator(".menu-trigger").all():
                         trig.click()
