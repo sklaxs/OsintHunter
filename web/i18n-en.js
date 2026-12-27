@@ -934,7 +934,7 @@ const I18N_EN = {
     "Verificar cuentas con IA": "Verify accounts with AI",
     "Encuadrar grafo": "Fit graph",
     "Reordenar grafo": "Re-layout graph",
-    "Cambiar idioma (Español / English)": "Switch language (Español / English)",
+    "Cambiar idioma (Español / English / Français)": "Switch language (Español / English / Français)",
     "Cancelar escaneo activo": "Cancel active scan",
     "Sin comandos coincidentes.": "No matching commands.",
   },
@@ -1191,5 +1191,4 @@ const I18N_EN = {
   },
 };
 
-I18N.load(I18N_EN);
-I18N.start();
+I18N.load(I18N_EN, "en");

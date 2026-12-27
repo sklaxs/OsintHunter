@@ -1,24 +1,27 @@
 "use strict";
 
-// Traducción de la interfaz. El código y los módulos escriben en español; en inglés se traduce lo que se muestra
-// (texto del DOM, atributos, diálogos, etiquetas del grafo e informe) con el diccionario de i18n-en.js.
+// Traducción de la interfaz. El código y los módulos escriben en español; en inglés y francés se traduce lo que se muestra
+// (texto del DOM, atributos, diálogos, etiquetas del grafo e informe) con los diccionarios de i18n-en.js e i18n-fr.js.
 const I18N = (() => {
-  const lang = localStorage.getItem("osint-lang") === "en" ? "en" : "es";
-  const locale = lang === "en" ? "en-US" : "es-CL";
+  const locales = { es: "es-CL", en: "en-US", fr: "fr-FR" };
+  const storedLang = localStorage.getItem("osint-lang");
+  const lang = Object.hasOwn(locales, storedLang) ? storedLang : "es";
+  const locale = locales[lang];
   const exact = new Map(), keys = new Map(), patterns = [];
   const missing = new Set();
   const SPANISH = /[áéíóúñ¿¡]|\b(de|del|los|las|una|con|sin|para|que|por|sus|nodos?|cuentas?|buscar|investigar|caso)\b/i;
   const SKIP = "textarea, input, script, style, code, [data-notr], .det-title, .det-value, .leaflet-attribution-flag";
 
   const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  function compile(es, en) {
+  function compile(es, translated) {
     const parts = es.split("{}");
     const re = new RegExp("^" + parts.map(escRe).join("(.+?)") + "$", "s");
-    patterns.push({ re, en, lit: parts.reduce((n, p) => n + p.length, 0) });
+    patterns.push({ re, translated, lit: parts.reduce((n, p) => n + p.length, 0) });
   }
-  function load(dict) {
-    for (const [es, en] of Object.entries(dict.text || {})) (es.includes("{}") ? compile(es, en) : exact.set(es, en));
-    for (const [es, en] of Object.entries(dict.keys || {})) keys.set(es, en);
+  function load(dict, language) {
+    if (language && language !== lang) return;
+    for (const [es, translated] of Object.entries(dict.text || {})) (es.includes("{}") ? compile(es, translated) : exact.set(es, translated));
+    for (const [es, translated] of Object.entries(dict.keys || {})) keys.set(es, translated);
     patterns.sort((a, b) => b.lit - a.lit);
   }
 
@@ -32,7 +35,7 @@ const I18N = (() => {
 
   function fill(p, m, depth) {
     let i = 1, partial = false;
-    const out = p.en.replace(/\{\}/g, () => {
+    const out = p.translated.replace(/\{\}/g, () => {
       const v = m[i++] ?? "";
       const t = v.trim() && trCore(v.trim(), depth + 1);
       if (t == null && SPANISH.test(v)) partial = true;
@@ -118,8 +121,8 @@ const I18N = (() => {
   }
 
   function start() {
+    document.documentElement.lang = lang;
     if (lang === "es") return;
-    document.documentElement.lang = "en";
     document.title = tr(document.title);
     translateTree(document.body);
     new MutationObserver((muts) => {
@@ -144,13 +147,14 @@ const I18N = (() => {
   function translateHtml(html) {
     if (lang === "es") return html;
     const doc = new DOMParser().parseFromString(html, "text/html");
-    doc.documentElement.lang = "en";
+    doc.documentElement.lang = lang;
     doc.title = tr(doc.title);
     translateTree(doc.body);
     return "<!doctype html>" + doc.documentElement.outerHTML;
   }
 
   async function setLang(l) {
+    if (!Object.hasOwn(locales, l)) return;
     localStorage.setItem("osint-lang", l);
     try {
       const token = document.querySelector('meta[name="osint-token"]')?.content || "";
@@ -163,5 +167,5 @@ const I18N = (() => {
     location.reload();
   }
 
-  return { lang, locale, load, tr, trKey, translateTree, translateHtml, start, setLang, missing };
+  return { lang, locale, languages: Object.keys(locales), load, tr, trKey, translateTree, translateHtml, start, setLang, missing };
 })();
